@@ -24,21 +24,21 @@ app.use(
 );
 
 const { auth } = require("./config/auth");
-const { usercreat } = require("./controller/usercreate");
-const { userlogin } = require("./controller/userlogin");
-const { printercreat } = require("./controller/printercreate");
-const { printerlogin } = require("./controller/printerlogin");
-const { jobcreat } = require("./controller/jobcreate");
-const { statusupdate } = require("./controller/statusupdate");
-const { printerlist } = require("./controller/printerlist");
-const { userverify } = require("./controller/userverify");
-const { printerverify } = require("./controller/printerverify");
-const { joblist } = require("./controller/joblist");
-const { printerjoblist } = require("./controller/printerjoblist");
+const { createUser } = require("./controller/usercreate");
+const { loginUser } = require("./controller/userlogin");
+const { createPrintShop } = require("./controller/printercreate");
+const { loginPrintShop } = require("./controller/printerlogin");
+const { createPrintJob } = require("./controller/jobcreate");
+const { updateShopStatus } = require("./controller/statusupdate");
+const { listPrintShops } = require("./controller/printerlist");
+const { verifyUser } = require("./controller/userverify");
+const { verifyPrintShop } = require("./controller/printerverify");
+const { listUserJobs } = require("./controller/joblist");
+const { listShopJobs } = require("./controller/printerjoblist");
 const { initSocket } = require("./config/socket");
 const { uploadMedia } = require("./controller/media");
-const { paymentCreateOrder, paymentVerify } = require("./controller/payment");
-const { jobStatusUpdate } = require("./controller/jobstatus");
+const { createPaymentOrder, verifyPayment } = require("./controller/payment");
+const { updateJobStatus } = require("./controller/jobstatus");
 
 const PORT = process.env.PORT || 1500;
 
@@ -46,22 +46,22 @@ app.get("/", (req, res) => {
   res.send("Hello, World!");
 });
 
-app.post("/api/user/create", usercreat);
-app.post("/api/user/login", userlogin);
-app.post("/api/printer/create", printercreat);
-app.post("/api/printer/login", printerlogin);
-app.post("/api/job/create", auth, jobcreat);
-app.post("/api/printer/status", auth, statusupdate);
-app.get("/api/printer/list", printerlist);
-app.get("/api/user/verify", auth, userverify);
-app.get("/api/printer/verify", auth, printerverify);
-app.get("/api/job/user", auth, joblist);
-app.get("/api/job/printer", auth, printerjoblist);
+app.post("/api/user/create", createUser);
+app.post("/api/user/login", loginUser);
+app.post("/api/printer/create", createPrintShop);
+app.post("/api/printer/login", loginPrintShop);
+app.post("/api/job/create", auth, createPrintJob);
+app.post("/api/printer/status", auth, updateShopStatus);
+app.get("/api/printer/list", listPrintShops);
+app.get("/api/user/verify", auth, verifyUser);
+app.get("/api/printer/verify", auth, verifyPrintShop);
+app.get("/api/job/user", auth, listUserJobs);
+app.get("/api/job/printer", auth, listShopJobs);
 
 // Payment & Job Status persistence endpoints
-app.post("/api/payment/create-order", auth, paymentCreateOrder);
-app.post("/api/payment/verify", auth, paymentVerify);
-app.post("/api/job/status", auth, jobStatusUpdate);
+app.post("/api/payment/create-order", auth, createPaymentOrder);
+app.post("/api/payment/verify", auth, verifyPayment);
+app.post("/api/job/status", auth, updateJobStatus);
 
 app.post(
   "/api/upload",
@@ -74,8 +74,8 @@ const server = app.listen(PORT, async () => {
   await connectDb();
   console.log(`Server Started::: ${PORT}`);
   try {
-    const Printershopstatus = require("./models/printershopstatus");
-    await Printershopstatus.updateMany({}, { status: "Inactive" });
+    const ShopStatus = require("./models/printershopstatus");
+    await ShopStatus.updateMany({}, { status: "Inactive" });
     console.log("Initialized: Reset all printer shop statuses to Inactive on startup.");
   } catch (err) {
     console.error("Error resetting printer shop statuses on startup:", err);
@@ -83,4 +83,3 @@ const server = app.listen(PORT, async () => {
 });
 
 initSocket(server);
-

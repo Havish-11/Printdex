@@ -1,17 +1,17 @@
-const Printdetails = require("../models/printdetails");
+const PrintJob = require("../models/printdetails");
 const { getIO } = require("../config/socket");
 
-const jobcreat = async (req, res) => {
+const createPrintJob = async (req, res) => {
   const { printershopid, urlofprinddocument, printcopies, printpagenos, printpapersize, printcolor } = req.body;
   const userid = req.userId; 
 
   if (!printershopid || !urlofprinddocument || !printcopies || !printpagenos || !printpapersize || !printcolor) {
-    res.json({ mess: "pleas fill all print details" });
+    res.json({ mess: "please fill all print details" });
     return;
   }
 
   try {
-    const job = await Printdetails.create({
+    const job = await PrintJob.create({
       printershopid,
       userid,
       urlofprinddocument,
@@ -39,4 +39,4 @@ const jobcreat = async (req, res) => {
   }
 };
 
-module.exports = { jobcreat };
+module.exports = { createPrintJob };

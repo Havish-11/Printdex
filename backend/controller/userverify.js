@@ -1,8 +1,8 @@
-const Userreg = require("../models/user");
+const User = require("../models/user");
 
-const userverify = async (req, res) => {
+const verifyUser = async (req, res) => {
   try {
-    const user = await Userreg.findById(req.userId).select("-password");
+    const user = await User.findById(req.userId).select("-password");
     if (!user) {
       return res.status(401).json({ mess: "user not found" });
     }
@@ -13,4 +13,4 @@ const userverify = async (req, res) => {
   }
 };
 
-module.exports = { userverify };
+module.exports = { verifyUser };

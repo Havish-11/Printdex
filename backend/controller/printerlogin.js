@@ -1,8 +1,8 @@
 const bcrypt = require("bcryptjs");
-const gentoken = require("../config/gen");
-const Printershopreg = require("../models/printershopereg");
+const generateToken = require("../config/gen");
+const PrintShop = require("../models/printershopereg");
 
-const printerlogin = async (req, res) => {
+const loginPrintShop = async (req, res) => {
   const { email, password } = req.body;
 
   if (!email || !password) {
@@ -11,7 +11,7 @@ const printerlogin = async (req, res) => {
   }
 
   try {
-    const printer = await Printershopreg.findOne({ email });
+    const printer = await PrintShop.findOne({ email });
     if (!printer) {
       res.json({ mess: "printer shop not found" });
       return;
@@ -23,7 +23,7 @@ const printerlogin = async (req, res) => {
       return;
     }
 
-    const token = await gentoken(printer._id);
+    const token = await generateToken(printer._id);
 
     res.cookie("token", token, {
       httpOnly: true,
@@ -40,4 +40,4 @@ const printerlogin = async (req, res) => {
   }
 };
 
-module.exports = { printerlogin };
+module.exports = { loginPrintShop };

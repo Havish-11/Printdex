@@ -1,7 +1,7 @@
 const Razorpay = require("razorpay");
 const crypto = require("crypto");
-const Paymentdetails = require("../models/paymentdetails");
-const Printdetails = require("../models/printdetails");
+const Payment = require("../models/paymentdetails");
+const PrintJob = require("../models/printdetails");
 const { getIO } = require("../config/socket");
 
 const razorpay = new Razorpay({
@@ -27,7 +27,7 @@ const getPagesToPrintCount = (rangeStr) => {
   return 1;
 };
 
-const paymentCreateOrder = async (req, res) => {
+const createPaymentOrder = async (req, res) => {
   const { printSpecs } = req.body;
   const userid = req.userId;
 
@@ -76,7 +76,7 @@ const paymentCreateOrder = async (req, res) => {
       };
     }
 
-    const payment = await Paymentdetails.create({
+    const payment = await Payment.create({
       userid,
       amount: amountInRupees,
       currency: "INR",
@@ -107,7 +107,7 @@ const paymentCreateOrder = async (req, res) => {
   }
 };
 
-const paymentVerify = async (req, res) => {
+const verifyPayment = async (req, res) => {
   const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
   const userid = req.userId;
 
@@ -133,7 +133,7 @@ const paymentVerify = async (req, res) => {
     }
 
     if (isValidSignature) {
-      const payment = await Paymentdetails.findOne({ razorpay_order_id });
+      const payment = await Payment.findOne({ razorpay_order_id });
       if (!payment) {
         return res.status(404).json({ message: "Payment session not found" });
       }
@@ -142,7 +142,7 @@ const paymentVerify = async (req, res) => {
         return res.status(400).json({ message: "This payment has already been verified and processed" });
       }
 
-      const newJob = await Printdetails.create({
+      const newJob = await PrintJob.create({
         printershopid: payment.printSpecs.printershopid,
         userid: payment.userid,
         urlofprinddocument: payment.printSpecs.urlofprinddocument,
@@ -165,7 +165,7 @@ const paymentVerify = async (req, res) => {
 
       let populatedJob = newJob;
       try {
-        populatedJob = await Printdetails.findById(newJob._id).populate("userid");
+        populatedJob = await PrintJob.findById(newJob._id).populate("userid");
         const io = getIO();
         io.to(`printer_${newJob.printershopid}`).emit("new_print_job", populatedJob);
         console.log(`Real-time print job emitted to room printer_${newJob.printershopid}`);
@@ -179,7 +179,7 @@ const paymentVerify = async (req, res) => {
         job: populatedJob
       });
     } else {
-      await Paymentdetails.findOneAndUpdate(
+      await Payment.findOneAndUpdate(
         { razorpay_order_id },
         { status: "Failed" }
       );
@@ -192,6 +192,6 @@ const paymentVerify = async (req, res) => {
 };
 
 module.exports = {
-  paymentCreateOrder,
-  paymentVerify,
+  createPaymentOrder,
+  verifyPayment,
 };

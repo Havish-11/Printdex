@@ -41,7 +41,7 @@ const paymentDetailsSchema = new mongoose.Schema(
         razorpay_signature: {
             type: String,
         },
-        // Store print specifications to be saved in Printdetails after successful payment
+        // Store print specifications to be saved in PrintJob after successful payment
         printSpecs: {
             printershopid: {
                 type: mongoose.Schema.Types.ObjectId,
@@ -80,9 +80,9 @@ const paymentDetailsSchema = new mongoose.Schema(
     },
 );
 
-const Paymentdetails = mongoose.model(
+const Payment = mongoose.model(
     "Paymentdetails",
     paymentDetailsSchema,
 );
 
-module.exports = Paymentdetails;
+module.exports = Payment;

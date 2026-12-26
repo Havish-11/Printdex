@@ -1,8 +1,8 @@
-const Printershopreg = require("../models/printershopereg");
+const PrintShop = require("../models/printershopereg");
 
-const printerverify = async (req, res) => {
+const verifyPrintShop = async (req, res) => {
   try {
-    const printer = await Printershopreg.findById(req.userId).select("-password");
+    const printer = await PrintShop.findById(req.userId).select("-password");
     if (!printer) {
       return res.status(401).json({ mess: "printer shop not found" });
     }
@@ -13,4 +13,4 @@ const printerverify = async (req, res) => {
   }
 };
 
-module.exports = { printerverify };
+module.exports = { verifyPrintShop };

@@ -1,6 +1,6 @@
 const mongoose = require("mongoose");
 
-const UserregSchema = new mongoose.Schema(
+const userSchema = new mongoose.Schema(
   {
     fullname: {
       type: String,
@@ -29,6 +29,6 @@ const UserregSchema = new mongoose.Schema(
   },
 );
 
-const Userreg = mongoose.model("Userreg", UserregSchema);
+const User = mongoose.model("Userreg", userSchema);
 
-module.exports = Userreg;
+module.exports = User;

@@ -1,7 +1,7 @@
-const Printdetails = require("../models/printdetails");
+const PrintJob = require("../models/printdetails");
 const { getIO } = require("../config/socket");
 
-const jobStatusUpdate = async (req, res) => {
+const updateJobStatus = async (req, res) => {
   const { jobId, status } = req.body;
 
   if (!jobId || !status) {
@@ -21,7 +21,7 @@ const jobStatusUpdate = async (req, res) => {
   }
 
   try {
-    const job = await Printdetails.findByIdAndUpdate(
+    const job = await PrintJob.findByIdAndUpdate(
       jobId,
       { printstatus: dbStatus },
       { new: true }
@@ -52,4 +52,4 @@ const jobStatusUpdate = async (req, res) => {
   }
 };
 
-module.exports = { jobStatusUpdate };
+module.exports = { updateJobStatus };

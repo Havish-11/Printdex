@@ -1,9 +1,9 @@
-const Printdetails = require("../models/printdetails");
+const PrintJob = require("../models/printdetails");
 
-const joblist = async (req, res) => {
+const listUserJobs = async (req, res) => {
   try {
     const userid = req.userId;
-    const jobs = await Printdetails.find({ userid })
+    const jobs = await PrintJob.find({ userid })
       .populate("printershopid")
       .sort({ createdAt: -1 });
     res.json(jobs);
@@ -13,4 +13,4 @@ const joblist = async (req, res) => {
   }
 };
 
-module.exports = { joblist };
+module.exports = { listUserJobs };

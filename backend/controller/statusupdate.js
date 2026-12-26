@@ -1,17 +1,17 @@
-const Printershopstatus = require("../models/printershopstatus");
+const ShopStatus = require("../models/printershopstatus");
 
-const statusupdate = async (req, res) => {
+const updateShopStatus = async (req, res) => {
   const { status, isavailableforbw, isavailableforcolor } = req.body;
   const printershopid = req.userId; 
 
   if (!status || isavailableforbw === undefined || isavailableforcolor === undefined) {
-    res.json({ mess: "pleas fill all status details" });
+    res.json({ mess: "please fill all status details" });
     return;
   }
 
   try {
     
-    const updatedStatus = await Printershopstatus.findOneAndUpdate(
+    const updatedStatus = await ShopStatus.findOneAndUpdate(
       { printershopid },
       { status, isavailableforbw, isavailableforcolor },
       { new: true, upsert: true }
@@ -25,4 +25,4 @@ const statusupdate = async (req, res) => {
   }
 };
 
-module.exports = { statusupdate };
+module.exports = { updateShopStatus };

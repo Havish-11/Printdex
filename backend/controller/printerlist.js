@@ -1,13 +1,13 @@
-const Printershopreg = require("../models/printershopereg");
+const PrintShop = require("../models/printershopereg");
 
-const Printershopstatus = require("../models/printershopstatus");
+const ShopStatus = require("../models/printershopstatus");
 
-const printerlist = async (req, res) => {
+const listPrintShops = async (req, res) => {
   try {
-    const printers = await Printershopreg.find({});
-    const statuses = await Printershopstatus.find({});
+    const printers = await PrintShop.find({});
+    const statuses = await ShopStatus.find({});
 
-    const printersWithStatus = printers.map(p => {
+    const shopsWithStatus = printers.map(p => {
       const shopStatus = statuses.find(s => s.printershopid.toString() === p._id.toString());
       return {
         ...p.toObject(),
@@ -23,11 +23,11 @@ const printerlist = async (req, res) => {
       };
     });
 
-    res.json(printersWithStatus);
+    res.json(shopsWithStatus);
   } catch (error) {
     console.error("Error listing printers:", error);
     res.status(500).json({ mess: "internal server error" });
   }
 };
 
-module.exports = { printerlist };
+module.exports = { listPrintShops };

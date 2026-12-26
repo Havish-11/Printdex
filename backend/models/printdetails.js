@@ -56,6 +56,6 @@ const printdetailsSchema = new mongoose.Schema(
   },
 );
 
-const Printdetails = mongoose.model("Printdetails", printdetailsSchema);
+const PrintJob = mongoose.model("Printdetails", printdetailsSchema);
 
-module.exports = Printdetails;
+module.exports = PrintJob;

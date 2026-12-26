@@ -30,9 +30,9 @@ const printershopstatusSchema = new mongoose.Schema(
   },
 );
 
-const Printershopstatus = mongoose.model(
+const ShopStatus = mongoose.model(
   "Printershopstatus",
   printershopstatusSchema,
 );
 
-module.exports = Printershopstatus;
+module.exports = ShopStatus;

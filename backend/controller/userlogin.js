@@ -1,17 +1,17 @@
 const bcrypt = require("bcryptjs");
-const gentoken = require("../config/gen");
-const Userreg = require("../models/user");
+const generateToken = require("../config/gen");
+const User = require("../models/user");
 
-const userlogin = async (req, res) => {
+const loginUser = async (req, res) => {
   const { email, password } = req.body;
 
   if (!email || !password) {
-    res.json({ mess: "pleas fill the field" });
+    res.json({ mess: "please fill the field" });
     return;
   }
 
   try {
-    const user = await Userreg.findOne({ email });
+    const user = await User.findOne({ email });
     if (!user) {
       res.json({ mess: "user not found" });
       return;
@@ -23,7 +23,7 @@ const userlogin = async (req, res) => {
       return;
     }
 
-    const token = await gentoken(user._id);
+    const token = await generateToken(user._id);
 
     res.cookie("token", token, {
       httpOnly: true,
@@ -40,4 +40,4 @@ const userlogin = async (req, res) => {
   }
 };
 
-module.exports = { userlogin };
+module.exports = { loginUser };

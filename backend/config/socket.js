@@ -1,6 +1,6 @@
 const { Server } = require("socket.io");
 
-const Printershopstatus = require("../models/printershopstatus");
+const ShopStatus = require("../models/printershopstatus");
 
 let io;
 
@@ -26,7 +26,7 @@ const initSocket = (server) => {
       console.log(`Socket joined printer room: printer_${printershopid}`);
 
       try {
-        await Printershopstatus.findOneAndUpdate(
+        await ShopStatus.findOneAndUpdate(
           { printershopid },
           { status: "Active" },
           { upsert: true, new: true }
@@ -52,7 +52,7 @@ const initSocket = (server) => {
       console.log("Socket disconnected:", socket.id);
       if (socket.printershopid) {
         try {
-          await Printershopstatus.findOneAndUpdate(
+          await ShopStatus.findOneAndUpdate(
             { printershopid: socket.printershopid },
             { status: "Inactive" },
             { new: true }

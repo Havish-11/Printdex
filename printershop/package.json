@@ -22,8 +22,7 @@
   "scripts": {
     "build:frontend": "cd frontend && npm run build",
     "start": "npm run build:frontend && electron .",
-    "dev:frontend": "cd frontend && npm run dev -- --host 0.0.0.0",
-    "dev:electron": "electronmon .",
+"dev:frontend": "cd frontend && npm run dev -- --host 0.0.0.0 --port 5174 --strictPort",    "dev:electron": "electronmon .",
     "dev": "concurrently \"npm run dev:frontend\" \"npm run dev:electron\"",
     "test": "echo \"Error: no test specified\" && exit 1"
   },

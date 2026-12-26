@@ -10,7 +10,7 @@ const uploadMedia = async (req, res) => {
         const cloudinaryStream = cloudinary.uploader.upload_stream(
             {
                 resource_type: 'raw',       
-                folder: 'team_zero',     
+                folder: 'print_service',     
                 public_id: req.file.originalname.split('.')[0]
             },
             (error, result) => {

@@ -15,7 +15,7 @@ const createWindow = () => {
   const frontendDist = path.join(__dirname, "frontend", "dist", "index.html");
   const rootIndex = path.join(__dirname, "index.html");
 
-  win.loadURL("http://localhost:5173");
+win.loadURL("http://localhost:5174");
 
   win.webContents.on("did-fail-load", () => {
     if (fs.existsSync(frontendDist)) {

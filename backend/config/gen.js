@@ -1,7 +1,7 @@
 const jwt = require("jsonwebtoken");
 const dotenv = require("dotenv");
 dotenv.config();
-const gentoken = async (id) => {
+const generateToken = async (id) => {
   try {
     const token = await jwt.sign({ id }, process.env.SECRET_KEY, {
       expiresIn: "30d",
@@ -12,4 +12,4 @@ const gentoken = async (id) => {
   }
 };
 
-module.exports = gentoken;
+module.exports = generateToken;

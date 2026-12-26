@@ -1,6 +1,6 @@
 const mongoose = require("mongoose");
 
-const printershopregSchema = new mongoose.Schema(
+const printShopSchema = new mongoose.Schema(
   {
     fullname: {
       type: String,
@@ -43,6 +43,6 @@ const printershopregSchema = new mongoose.Schema(
   },
 );
 
-const Printershopreg = mongoose.model("Printershopreg", printershopregSchema);
+const PrintShop = mongoose.model("Printershopreg", printShopSchema);
 
-module.exports = Printershopreg;
+module.exports = PrintShop;
