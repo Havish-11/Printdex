@@ -20,37 +20,6 @@ const JOB_STATUS_LABEL = {
   collected: "Collected",
 };
 
-const INITIAL_SHOPS = [
-  {
-    id: "shop-1",
-    name: "QuickPrint Koramangala",
-    distance: "0.4 km away",
-    status: "open",
-    services: ["Color", "B/W", "Scan"],
-  },
-  {
-    id: "shop-2",
-    name: "CampusXerox NITK",
-    distance: "1.2 km away",
-    status: "busy",
-    services: ["B/W", "Scan"],
-  },
-  {
-    id: "shop-3",
-    name: "Elite Digital Prints",
-    distance: "2.1 km away",
-    status: "scheduled",
-    services: ["Color", "B/W"],
-    availableFrom: "4:00 PM today",
-  },
-  {
-    id: "shop-4",
-    name: "Print & Bind Corner",
-    distance: "0.9 km away",
-    status: "closed",
-    services: ["B/W"],
-  },
-];
 
 const INITIAL_JOBS = [
   {
@@ -78,13 +47,7 @@ const INITIAL_JOBS = [
   },
 ];
 
-const INITIAL_NOTIFICATIONS = [
-  {
-    id: "",
-    text: "",
-    time: "",
-  },
-];
+const INITIAL_NOTIFICATIONS = [];
 
 function ratePerPage(color) {
   return color === "Color" ? 5 : 2;
@@ -247,9 +210,9 @@ export default function UserDashboard() {
           withCredentials: true
         });
         
-        const mapped = response.data.map(j => {
+        const mapped = response.data.map(job => {
           const pagesCount = (() => {
-            const rangeStr = j.printpagenos || "";
+            const rangeStr = job.printpagenos || "";
             if (rangeStr.toLowerCase() === "all") return 1;
             const match = rangeStr.match(/^(\d+)-(\d+)$/);
             if (match) return parseInt(match[2]) - parseInt(match[1]) + 1;
@@ -258,25 +221,25 @@ export default function UserDashboard() {
           })();
 
           return {
-            id: j._id,
-            fileName: j.urlofprinddocument.split("/").pop(),
-            shopName: j.printershopid ? (j.printershopid.shopname || j.printershopid.fullname) : "Unknown Shop",
+            id: job._id,
+            fileName: job.urlofprinddocument.split("/").pop(),
+            shopName: job.printershopid ? (job.printershopid.shopname || job.printershopid.fullname) : "Unknown Shop",
             pages: pagesCount,
-            color: j.printcolor === "Colour" ? "Color" : "B/W",
-            copies: j.printcopies,
-            duplex: j.duplex ? "Double-sided" : "Single-sided",
-            amount: j.printcopies * pagesCount * (j.printcolor === "Colour" ? 5 : 2),
-            status: j.printstatus === "Pending" 
+            color: job.printcolor === "Colour" ? "Color" : "B/W",
+            copies: job.printcopies,
+            duplex: job.duplex ? "Double-sided" : "Single-sided",
+            amount: job.printcopies * pagesCount * (job.printcolor === "Colour" ? 5 : 2),
+            status: job.printstatus === "Pending" 
               ? "payment_pending" 
-              : j.printstatus === "In Progress" 
+              : job.printstatus === "In Progress" 
               ? "printing" 
-              : j.printstatus === "Completed" 
+              : job.printstatus === "Completed" 
               ? "ready" 
-              : j.printstatus === "Collected"
+              : job.printstatus === "Collected"
               ? "collected"
-              : j.printstatus === "Cancelled"
+              : job.printstatus === "Cancelled"
               ? "payment_failed"
-              : j.printstatus,
+              : job.printstatus,
           };
         });
         setJobs(mapped);
@@ -301,12 +264,12 @@ export default function UserDashboard() {
   });
 
   const activeJobsCount = jobs.filter(
-    (j) => j.status !== "collected" && j.status !== "payment_failed"
+    (job) => job.status !== "collected" && job.status !== "payment_failed"
   ).length;
-  const readyCount = jobs.filter((j) => j.status === "ready").length;
+  const readyCount = jobs.filter((job) => job.status === "ready").length;
   const totalSpent = jobs
-    .filter((j) => j.status !== "payment_pending" && j.status !== "payment_failed")
-    .reduce((sum, j) => sum + j.amount, 0);
+    .filter((job) => job.status !== "payment_pending" && job.status !== "payment_failed")
+    .reduce((sum, job) => sum + job.amount, 0);
 
   const openForOrder = (shop) => shop.status === "open" || shop.status === "scheduled";
 
@@ -427,7 +390,7 @@ export default function UserDashboard() {
 
   const handleNewJobSubmit = async (e) => {
     e.preventDefault();
-    const shop = shops.find((s) => s.id === newJob.shopId);
+    const shop = shops.find((shop) => shop.id === newJob.shopId);
     if (!shop) return;
 
     const error = validatePageRange(newJob.pages, totalPages);
@@ -612,8 +575,8 @@ export default function UserDashboard() {
         },
       };
 
-      const rzp = new window.Razorpay(options);
-      rzp.open();
+      const razorpayCheckout = new window.Razorpay(options);
+      razorpayCheckout.open();
     } catch (error) {
       console.error("Error creating payment order:", error);
       const errMsg = error.response && error.response.data && error.response.data.message
@@ -624,9 +587,9 @@ export default function UserDashboard() {
     }
   };
 
-  const handlePay = async (jobId) => {
+  const startPayment = async (jobId) => {
     setPayingJobId(jobId);
-    const jobItem = jobs.find((j) => j.id === jobId);
+    const jobItem = jobs.find((job) => job.id === jobId);
     if (!jobItem) {
       alert("Job details not found");
       setPayingJobId(null);
@@ -676,15 +639,15 @@ export default function UserDashboard() {
             if (verifyRes.data.status === "ok") {
               alert("Payment Verified & Success!");
               setJobs((prev) =>
-                prev.map((j) =>
-                  j.id === jobId ? { ...j, status: "printing" } : j
+                prev.map((job) =>
+                  job.id === jobId ? { ...job, status: "printing" } : job
                 )
               );
             } else {
               alert("Payment verification failed. Please try again.");
               setJobs((prev) =>
-                prev.map((j) =>
-                  j.id === jobId ? { ...j, status: "payment_failed" } : j
+                prev.map((job) =>
+                  job.id === jobId ? { ...job, status: "payment_failed" } : job
                 )
               );
             }
@@ -692,8 +655,8 @@ export default function UserDashboard() {
             console.error("Verification error:", verifyError);
             alert("Error verifying payment signature");
             setJobs((prev) =>
-              prev.map((j) =>
-                j.id === jobId ? { ...j, status: "payment_failed" } : j
+              prev.map((job) =>
+                job.id === jobId ? { ...job, status: "payment_failed" } : job
               )
             );
           } finally {
@@ -707,8 +670,8 @@ export default function UserDashboard() {
         },
       };
 
-      const rzp = new window.Razorpay(options);
-      rzp.open();
+      const razorpayCheckout = new window.Razorpay(options);
+      razorpayCheckout.open();
     } catch (error) {
       console.error("Payment initiation error:", error);
       alert("Failed to initiate payment. Please try again.");
@@ -716,7 +679,7 @@ export default function UserDashboard() {
     }
   };
 
-  const handleCollect = async (jobId) => {
+  const markAsCollected = async (jobId) => {
     try {
       await axios.post(
         "http://localhost:1500/api/job/status",
@@ -724,7 +687,7 @@ export default function UserDashboard() {
         { withCredentials: true }
       );
       setJobs((prev) =>
-        prev.map((j) => (j.id === jobId ? { ...j, status: "collected" } : j))
+        prev.map((job) => (job.id === jobId ? { ...job, status: "collected" } : job))
       );
       alert("Job marked as collected successfully!");
     } catch (error) {
@@ -738,7 +701,7 @@ export default function UserDashboard() {
       <div className="dashboard-inner">
         <header className="dashboard-header">
           <div>
-            <h1>Your Print Dashboard</h1>
+            <h1>Your prints</h1>
             <p className="subtitle">Find a shop, send your file, track it to pickup.</p>
           </div>
           <div className="header-actions">
@@ -750,12 +713,12 @@ export default function UserDashboard() {
               <div>
       
               <button onClick={handleSignOut} className="btn-signout">
-                Sign Out
+                Log out
               </button>
             </div>
             </div>
             <button className="btn-submit" onClick={() => startNewJob("")}>
-              + New Print Job
+              + Print a document
             </button>
           </div>
         </header>
@@ -763,7 +726,7 @@ export default function UserDashboard() {
         <section className="stats-row">
           <div className="stat-card">
             <div className="stat-value">{activeJobsCount}</div>
-            <div className="stat-label">Active jobs</div>
+            <div className="stat-label">Orders in progress</div>
           </div>
           <div className="stat-card">
             <div className="stat-value">{readyCount}</div>
@@ -771,24 +734,24 @@ export default function UserDashboard() {
           </div>
           <div className="stat-card">
             <div className="stat-value">₹{totalSpent}</div>
-            <div className="stat-label">Total spent</div>
+            <div className="stat-label">Money spent</div>
           </div>
         </section>
 
         {showNewJobForm && (
           <section className="new-job-panel">
             <div className="panel-header">
-              <h2>New Print Job</h2>
+              <h2>Print a document</h2>
               <button
                 className="btn-outline btn-small"
                 onClick={() => setShowNewJobForm(false)}
               >
-                Cancel
+                Close
               </button>
             </div>
             <form onSubmit={handleNewJobSubmit}>
               <div className="form-group">
-                <label htmlFor="shopId">Printer shop</label>
+                <label htmlFor="shopId">Choose a print shop</label>
                 <select
                   id="shopId"
                   value={newJob.shopId}
@@ -800,16 +763,16 @@ export default function UserDashboard() {
                   </option>
                   {shops
                     .filter(openForOrder)
-                    .map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.name} — {STATUS_LABEL[s.status]}
+                    .map((shop) => (
+                      <option key={shop.id} value={shop.id}>
+                        {shop.name} — {STATUS_LABEL[shop.status]}
                       </option>
                     ))}
                 </select>
               </div>
 
               <div className="form-group">
-                <label htmlFor="file">Upload Document (PDF)</label>
+                <label htmlFor="file">Your file (PDF)</label>
                 <input
                   id="file"
                   type="file"
@@ -821,7 +784,7 @@ export default function UserDashboard() {
 
               <div className="form-row">
                 <div className="form-group">
-                  <label htmlFor="pages">Page Range</label>
+                  <label htmlFor="pages">Pages to print</label>
                   <input
                     id="pages"
                     type="text"
@@ -854,7 +817,7 @@ export default function UserDashboard() {
                   </select>
                 </div>
                 <div className="form-group">
-                  <label htmlFor="duplex">Duplex</label>
+                  <label htmlFor="duplex">Print sides</label>
                   <select
                     id="duplex"
                     value={newJob.duplex}
@@ -865,7 +828,7 @@ export default function UserDashboard() {
                   </select>
                 </div>
                 <div className="form-group">
-                  <label htmlFor="printpapersize">Paper Size</label>
+                  <label htmlFor="printpapersize">Paper size</label>
                   <select
                     id="printpapersize"
                     value={newJob.printpapersize}
@@ -882,7 +845,7 @@ export default function UserDashboard() {
 
               <div className="form-actions">
                 <button type="submit" className="btn-submit" disabled={isUploading}>
-                  {isUploading ? "Uploading PDF..." : "Submit & Continue to Payment"}
+                  {isUploading ? "Uploading your file..." : "Upload and pay"}
                 </button>
               </div>
               <p className="form-hint">
@@ -896,7 +859,7 @@ export default function UserDashboard() {
         <div className="dashboard-grid">
           <div className="panel">
             <div className="panel-header">
-              <h2>Nearby Printer Shops</h2>
+              <h2>Print shops</h2>
             </div>
             <div className="shop-list">
               {shops.map((shop) => (
@@ -927,7 +890,7 @@ export default function UserDashboard() {
                         disabled={!openForOrder(shop)}
                         onClick={() => startNewJob(shop.id)}
                       >
-                        Print here
+                        Print at this shop
                       </button>
                     )}
                   </div>
@@ -938,11 +901,11 @@ export default function UserDashboard() {
 
           <div className="panel">
             <div className="panel-header">
-              <h2>My Print Jobs</h2>
+              <h2>My orders</h2>
             </div>
             <div className="order-list">
               {jobs.length === 0 && (
-                <p className="empty-state">No print jobs yet.</p>
+                <p className="empty-state">No orders yet. Tap "Print a document" to start.</p>
               )}
               {jobs.map((job) => (
                 <div className="order-card" key={job.id}>
@@ -971,27 +934,27 @@ export default function UserDashboard() {
                       <button
                         className="btn-submit btn-small"
                         disabled={payingJobId === job.id}
-                        onClick={() => handlePay(job.id)}
+                        onClick={() => startPayment(job.id)}
                       >
-                        {payingJobId === job.id ? "Processing…" : "Pay Now"}
+                        {payingJobId === job.id ? "Processing…" : `Pay ₹${job.amount}`}
                       </button>
                     )}
 
                     {job.status === "payment_failed" && (
                       <button
                         className="btn-outline btn-small"
-                        onClick={() => handlePay(job.id)}
+                        onClick={() => startPayment(job.id)}
                       >
-                        Retry Payment
+                        Try payment again
                       </button>
                     )}
 
                     {job.status === "ready" && (
                       <button
                         className="btn-submit btn-small"
-                        onClick={() => handleCollect(job.id)}
+                        onClick={() => markAsCollected(job.id)}
                       >
-                        Mark as Collected
+                        I've picked it up
                       </button>
                     )}
                   </div>

@@ -260,7 +260,7 @@ export default function PrinterDashboard() {
   }, [printer]);
 
   // Status transition handlers
-  const updateStatus = async (orderId, newStatus) => {
+  const updateStatus = async (orderId, newStatus) => { 
     try {
       await axios.post(
         "http://localhost:1500/api/job/status",
@@ -304,26 +304,26 @@ export default function PrinterDashboard() {
     <div className="dashboard-container">
       {/* Header */}
       <header className="dashboard-header">
-        <h1>Printer Dashboard</h1>
-        <p>Manage pending print jobs, inspect specs, and track collections.</p>
+        <h1>Print shop orders</h1>
+        <p>See new orders, check print settings and track pickups.</p>
       </header>
 
       {/* KPI Cards Row */}
       <div className="kpi-grid">
         <div className="kpi-card yellow">
-          <h3>Pending to Print</h3>
+          <h3>Waiting to print</h3>
           <span className="kpi-value">{pendingCount}</span>
         </div>
         <div className="kpi-card green">
-          <h3>Completed Jobs</h3>
+          <h3>Finished orders</h3>
           <span className="kpi-value">{completedCount}</span>
         </div>
         <div className="kpi-card blue">
-          <h3>Total Orders</h3>
+          <h3>All orders</h3>
           <span className="kpi-value">{totalCount}</span>
         </div>
         <div className="kpi-card gold">
-          <h3>Total Earnings</h3>
+          <h3>Money earned</h3>
           <span className="kpi-value">₹{totalEarnings}</span>
         </div>
       </div>
@@ -332,16 +332,16 @@ export default function PrinterDashboard() {
       <div className="dashboard-content">
         {/* Filter Controls */}
         <div className="table-controls">
-          <label htmlFor="status-filter">Filter by Status:</label>
+          <label htmlFor="status-filter">Show:</label>
           <select
             id="status-filter"
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
           >
-            <option value="All">All Statuses</option>
-            <option value="Queued">Queued</option>
-            <option value="Printing">Printing</option>
-            <option value="Completed">Completed</option>
+            <option value="All">All orders</option>
+            <option value="Queued">Waiting to print</option>
+            <option value="Printing">Printing now</option>
+            <option value="Completed">Finished</option>
             <option value="Cancelled">Cancelled</option>
           </select>
         </div>
@@ -353,16 +353,16 @@ export default function PrinterDashboard() {
               <tr>
                 <th>Order & Customer</th>
                 <th>Document</th>
-                <th>Print Specs</th>
+                <th>Print settings</th>
                 <th>Status</th>
-                <th>Timestamps</th>
+                <th>Time</th>
               </tr>
             </thead>
             <tbody>
               {filteredOrders.length === 0 ? (
                 <tr>
                   <td colSpan="6" className="no-data">
-                    No orders found matching status "{filter}".
+                    {filter === "All" ? "No orders yet. New orders appear here." : "No orders in this group."}
                   </td>
                 </tr>
               ) : (
@@ -386,7 +386,7 @@ export default function PrinterDashboard() {
                     <td>
                       <ul className="specs-list">
                         <li><strong>Color:</strong> {order.specs.color}</li>
-                        <li><strong>Volume:</strong> {order.specs.pages} pgs × {order.specs.copies} copies</li>
+                        <li><strong>Pages:</strong> {order.specs.pages} pgs × {order.specs.copies} copies</li>
                         <li><strong>Paper:</strong> {order.specs.paperSize} ({order.specs.paperType})</li>
                         <li><strong>Sides:</strong> {order.specs.sides}</li>
                       </ul>

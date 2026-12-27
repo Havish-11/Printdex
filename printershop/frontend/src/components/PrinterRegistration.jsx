@@ -210,7 +210,7 @@ export default function RegisterForm() {
             />
           </div>
 
-          <button type="submit" className="btn-submit">Register</button>
+          <button type="submit" className="btn-submit">Create an account</button>
         </form>
 
         <div className="login-link">

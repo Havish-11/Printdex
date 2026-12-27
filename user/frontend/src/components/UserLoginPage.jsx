@@ -1,40 +1,44 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import axios from 'axios';
-import './UserLoginPage.css';
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
+import "./UserLoginPage.css";
 
 const Login = () => {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
-    email: '',
-    password: ''
+    email: "",
+    password: "",
   });
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prevState => ({
+    setFormData((prevState) => ({
       ...prevState,
-      [name]: value
+      [name]: value,
     }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const response = await axios.post('http://localhost:1500/api/user/login', formData, {
-        withCredentials: true
-      });
+      const response = await axios.post(
+        "http://localhost:1500/api/user/login",
+        formData,
+        {
+          withCredentials: true,
+        },
+      );
 
       if (response.data.mess) {
         alert(response.data.mess);
       } else {
-        alert('Login Successful!');
+        alert("Login Successful!");
         localStorage.setItem("user", JSON.stringify(response.data));
-        navigate('/dashboard');
+        navigate("/dashboard");
       }
     } catch (error) {
-      console.error('Login error:', error);
-      alert('An error occurred during login. Please try again.');
+      console.error("Login error:", error);
+      alert("An error occurred during login. Please try again.");
     }
   };
 
@@ -74,14 +78,14 @@ const Login = () => {
           </div>
 
           <button type="submit" className="btn-submit">
-            Sign In
+            Log in
           </button>
         </form>
 
         <div className="register-link">
-          Don't have an account?{' '}
+          Don't have an account?{" "}
           <Link to="/signup" className="btn-toggle">
-            Sign Up
+            Create an account
           </Link>
         </div>
       </div>

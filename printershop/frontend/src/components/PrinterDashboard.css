@@ -1,18 +1,18 @@
 @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap');
 
 :root {
-  --color-bg: #0B0D14;
-  --color-surface: #151925;
-  --color-primary: #8B7CFF;
-  --color-text: #F1F2F7;
-  --color-text-muted: #6F7589;
-  --color-border: #292E3D;
-  --color-border-hover: #3A4053;
-  --color-danger: #F87171;
-  --color-success: #10B981;
-  --color-warning: #F59E0B;
-  --color-info: #3B82F6;
-  --shadow-md: 0 8px 25px rgba(0, 0, 0, 0.30);
+  --color-bg: var(--t-0b0d14);
+  --color-surface: var(--t-151925);
+  --color-primary: var(--t-8b7cff);
+  --color-text: var(--t-f1f2f7);
+  --color-text-muted: var(--t-6f7589);
+  --color-border: var(--t-292e3d);
+  --color-border-hover: var(--t-3a4053);
+  --color-danger: var(--t-f87171);
+  --color-success: var(--t-10b981);
+  --color-warning: var(--t-f59e0b);
+  --color-info: var(--t-3b82f6);
+  --shadow-md: 0 8px 25px var(--ts-rgba000030);
 }
 
 /* Dashboard Layout */
@@ -21,7 +21,7 @@
   background: 
     radial-gradient(
       circle at 85% 0%,
-      rgba(139, 124, 255, 0.05),
+      var(--t-rgba139124255005),
       transparent 28%
     ),
     var(--color-bg);
@@ -39,7 +39,7 @@
 .dashboard-header h1 {
   font-size: 2.4rem;
   font-weight: 700;
-  color: #FFFFFF;
+  color: var(--t-ffffff);
   margin: 0 0 0.5rem 0;
   letter-spacing: -0.04em;
 }
@@ -60,7 +60,7 @@
 }
 
 .kpi-card {
-  background: linear-gradient(145deg, #161A27, #131620);
+  background: linear-gradient(145deg, var(--t-161a27), var(--t-131620));
   padding: 1.75rem 1.5rem;
   border-radius: 12px;
   box-shadow: var(--shadow-md);
@@ -75,7 +75,7 @@
 .kpi-card.yellow { border-left-color: var(--color-warning); }
 .kpi-card.green { border-left-color: var(--color-success); }
 .kpi-card.blue { border-left-color: var(--color-info); }
-.kpi-card.gold { border-left-color: #D4AF37; }
+.kpi-card.gold { border-left-color: var(--t-d4af37); }
 
 .kpi-card h3 {
   font-size: 0.85rem;
@@ -89,7 +89,7 @@
 .kpi-value {
   font-size: 2.5rem;
   font-weight: 700;
-  color: #FFFFFF;
+  color: var(--t-ffffff);
 }
 
 /* Main Content Wrapper */
@@ -112,7 +112,7 @@
   left: 5%;
   right: 5%;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(139, 124, 255, 0.30), transparent);
+  background: linear-gradient(90deg, transparent, var(--t-rgba139124255030), transparent);
 }
 
 /* Controls Header */
@@ -126,12 +126,12 @@
 .table-controls label {
   font-size: 0.85rem;
   font-weight: 600;
-  color: #D8DAE4;
+  color: var(--t-d8dae4);
 }
 
 .table-controls select {
   padding: 0.5rem 2.25rem 0.5rem 0.85rem;
-  background-color: #0F121A;
+  background-color: var(--t-0f121a);
   border: 1px solid var(--color-border);
   border-radius: 6px;
   font-size: 0.85rem;
@@ -148,10 +148,10 @@
 
 .table-controls select:focus {
   border-color: var(--color-primary);
-  background: #11141E;
+  background: var(--t-11141e);
   box-shadow: 
-    0 0 0 3px rgba(139, 124, 255, 0.12),
-    0 0 15px rgba(139, 124, 255, 0.06);
+    0 0 0 3px var(--ts-rgba139124255012),
+    0 0 15px var(--ts-rgba139124255006);
 }
 
 /* Table Styling */
@@ -166,7 +166,7 @@
 }
 
 .orders-table th {
-  background-color: #0F121A;
+  background-color: var(--t-0f121a);
   color: var(--color-text-muted);
   font-size: 0.8rem;
   font-weight: 600;
@@ -197,9 +197,9 @@
 }
 
 .doc-link:hover {
-  color: #A99CFF;
+  color: var(--t-a99cff);
   text-decoration: underline;
-  text-shadow: 0 0 8px rgba(139, 124, 255, 0.4);
+  text-shadow: 0 0 8px var(--ts-rgba13912425504);
 }
 
 .specs-list {
@@ -212,7 +212,7 @@
 }
 
 .specs-list strong {
-  color: #D8DAE4;
+  color: var(--t-d8dae4);
 }
 
 /* Status Badges */
@@ -227,33 +227,33 @@
 }
 
 .badge-queued {
-  background-color: rgba(245, 158, 11, 0.1);
+  background-color: var(--t-rgba2451581101);
   color: var(--color-warning);
-  border-color: rgba(245, 158, 11, 0.2);
+  border-color: var(--t-rgba2451581102);
 }
 
 .badge-printing {
-  background-color: rgba(59, 130, 246, 0.1);
+  background-color: var(--t-rgba5913024601);
   color: var(--color-info);
-  border-color: rgba(59, 130, 246, 0.2);
+  border-color: var(--t-rgba5913024602);
 }
 
 .badge-ready-for-collection {
-  background-color: rgba(16, 185, 129, 0.1);
+  background-color: var(--t-rgba1618512901);
   color: var(--color-success);
-  border-color: rgba(16, 185, 129, 0.2);
+  border-color: var(--t-rgba1618512902);
 }
 
 .badge-completed {
-  background-color: rgba(111, 117, 137, 0.1);
+  background-color: var(--t-rgba11111713701);
   color: var(--color-text-muted);
-  border-color: rgba(111, 117, 137, 0.2);
+  border-color: var(--t-rgba11111713702);
 }
 
 .badge-cancelled {
-  background-color: rgba(248, 113, 113, 0.1);
+  background-color: var(--t-rgba24811311301);
   color: var(--color-danger);
-  border-color: rgba(248, 113, 113, 0.2);
+  border-color: var(--t-rgba24811311302);
 }
 
 /* Action Buttons */
@@ -276,45 +276,45 @@
 }
 
 .btn-print {
-  background: linear-gradient(135deg, #9B8CFF 0%, #7C6CF2 100%);
+  background: linear-gradient(135deg, var(--t-9b8cff) 0%, var(--t-7c6cf2) 100%);
   color: #FFFFFF;
-  border-color: rgba(255, 255, 255, 0.12);
+  border-color: var(--t-rgba255255255012);
 }
 
 .btn-print:hover {
-  background: linear-gradient(135deg, #A99CFF 0%, #8979FF 100%);
-  box-shadow: 0 4px 12px rgba(139, 124, 255, 0.3);
+  background: linear-gradient(135deg, var(--t-a99cff) 0%, var(--t-8979ff) 100%);
+  box-shadow: 0 4px 12px var(--ts-rgba13912425503);
 }
 
 .btn-ready {
-  background: rgba(16, 185, 129, 0.15);
+  background: var(--t-rgba16185129015);
   color: var(--color-success);
-  border-color: rgba(16, 185, 129, 0.3);
+  border-color: var(--t-rgba1618512903);
 }
 
 .btn-ready:hover {
-  background: rgba(16, 185, 129, 0.25);
+  background: var(--t-rgba16185129025);
 }
 
 .btn-complete {
-  background: rgba(111, 117, 137, 0.15);
+  background: var(--t-rgba111117137015);
   color: var(--color-text);
-  border-color: rgba(111, 117, 137, 0.3);
+  border-color: var(--t-rgba11111713703);
 }
 
 .btn-complete:hover {
-  background: rgba(111, 117, 137, 0.25);
+  background: var(--t-rgba111117137025);
 }
 
 .btn-cancel {
   background: transparent;
   color: var(--color-danger);
-  border-color: rgba(248, 113, 113, 0.3);
+  border-color: var(--t-rgba24811311303);
 }
 
 .btn-cancel:hover {
-  background: rgba(248, 113, 113, 0.1);
-  border-color: rgba(248, 113, 113, 0.5);
+  background: var(--t-rgba24811311301);
+  border-color: var(--t-rgba24811311305);
 }
 
 .no-data {

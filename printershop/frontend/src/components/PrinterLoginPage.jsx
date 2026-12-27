@@ -32,7 +32,7 @@ export default function LoginPage() {
     <div className="register-container">
       <div className="register-card">
         <h2>Welcome Back</h2>
-        <p>Sign in to access your dashboard and manage your print jobs.</p>
+        <p>Log in to access your dashboard and manage your print jobs.</p>
 
         <form onSubmit={handleSubmit}>
           <div className="form-group">
@@ -62,13 +62,13 @@ export default function LoginPage() {
           </div>
 
           <button type="submit" className="btn-submit">
-            Sign In
+            Log in
           </button>
         </form>
 
         <p className="login-link">
           Don't have an account?{' '}
-          <Link to="/signup">Create one</Link>
+          <Link to="/signup">Create an account</Link>
         </p>
       </div>
     </div>

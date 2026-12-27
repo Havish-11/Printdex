@@ -1,16 +1,16 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import axios from 'axios';
-import './userreg.css';
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
+import "./userreg.css";
 
 export default function RegisterForm() {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
-    fullname: '',
-    mobile: '',
-    email: '',
-    college: '',
-    password: '',
+    fullname: "",
+    mobile: "",
+    email: "",
+    college: "",
+    password: "",
   });
 
   const [errors, setErrors] = useState({});
@@ -22,12 +22,15 @@ export default function RegisterForm() {
 
   const validate = () => {
     const newErrors = {};
-    if (!formData.fullname.trim()) newErrors.fullname = 'Full Name is required';
-    if (!/^\d{10}$/.test(formData.mobile)) newErrors.mobile = 'Enter a valid 10-digit mobile number';
-    if (!/\S+@\S+\.\S+/.test(formData.email)) newErrors.email = 'Enter a valid email address';
-    if (!formData.college.trim()) newErrors.college = 'College is required';
-    if (formData.password.length < 6) newErrors.password = 'Password must be at least 6 characters';
-    
+    if (!formData.fullname.trim()) newErrors.fullname = "Full Name is required";
+    if (!/^\d{10}$/.test(formData.mobile))
+      newErrors.mobile = "Enter a valid 10-digit mobile number";
+    if (!/\S+@\S+\.\S+/.test(formData.email))
+      newErrors.email = "Enter a valid email address";
+    if (!formData.college.trim()) newErrors.college = "College is required";
+    if (formData.password.length < 6)
+      newErrors.password = "Password must be at least 6 characters";
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -36,21 +39,31 @@ export default function RegisterForm() {
     e.preventDefault();
     if (validate()) {
       try {
-        const response = await axios.post('http://localhost:1500/api/user/create', formData, {
-          withCredentials: true
-        });
+        const response = await axios.post(
+          "http://localhost:1500/api/user/create",
+          formData,
+          {
+            withCredentials: true,
+          },
+        );
 
         if (response.data.mess) {
           alert(response.data.mess);
         } else {
-          alert('Registration Successful!');
-          setFormData({ fullname: '', mobile: '', email: '', college: '', password: '' });
+          alert("Registration Successful!");
+          setFormData({
+            fullname: "",
+            mobile: "",
+            email: "",
+            college: "",
+            password: "",
+          });
           setErrors({});
-          navigate('/login');
+          navigate("/login");
         }
       } catch (error) {
-        console.error('Registration error:', error);
-        alert('An error occurred during registration. Please try again.');
+        console.error("Registration error:", error);
+        alert("An error occurred during registration. Please try again.");
       }
     }
   };
@@ -72,7 +85,9 @@ export default function RegisterForm() {
               onChange={handleChange}
               placeholder="User Name"
             />
-            {errors.fullname && <span className="error-text">{errors.fullname}</span>}
+            {errors.fullname && (
+              <span className="error-text">{errors.fullname}</span>
+            )}
           </div>
 
           <div className="form-group">
@@ -98,7 +113,9 @@ export default function RegisterForm() {
               onChange={handleChange}
               placeholder="1234567890"
             />
-            {errors.mobile && <span className="error-text">{errors.mobile}</span>}
+            {errors.mobile && (
+              <span className="error-text">{errors.mobile}</span>
+            )}
           </div>
 
           <div className="form-group">
@@ -111,7 +128,9 @@ export default function RegisterForm() {
               onChange={handleChange}
               placeholder="Your College Name"
             />
-            {errors.college && <span className="error-text">{errors.college}</span>}
+            {errors.college && (
+              <span className="error-text">{errors.college}</span>
+            )}
           </div>
 
           <div className="form-group">
@@ -124,18 +143,20 @@ export default function RegisterForm() {
               onChange={handleChange}
               placeholder="••••••••"
             />
-            {errors.password && <span className="error-text">{errors.password}</span>}
+            {errors.password && (
+              <span className="error-text">{errors.password}</span>
+            )}
           </div>
 
           <button type="submit" className="btn-submit">
-            Register
+            Create an account
           </button>
         </form>
 
         <div className="login-link">
-          Already have an account?{' '}
+          Already have an account?{" "}
           <Link to="/login" className="btn-toggle">
-            Sign In
+            Log in
           </Link>
         </div>
       </div>
