@@ -14,12 +14,15 @@ const updateShopStatus = async (req, res) => {
     const updatedStatus = await ShopStatus.findOneAndUpdate(
       { printershopid },
       { status, isavailableforbw, isavailableforcolor },
-      { new: true, upsert: true }
+      { new: true, upsert: true, runValidators: true }
     );
 
     console.log("printer status updated");
     res.json(updatedStatus);
   } catch (error) {
+    if (error.name === "ValidationError" || error.name === "CastError") {
+      return res.status(400).json({ mess: error.message });
+    }
     console.error("Error updating printer status:", error);
     res.status(500).json({ mess: "internal server error" });
   }

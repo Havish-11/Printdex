@@ -50,6 +50,9 @@ const createPrintShop = async (req, res) => {
     console.log("printercreated");
     res.json(newShop);
   } catch (error) {
+    if (error.name === "ValidationError" || error.name === "CastError") {
+      return res.status(400).json({ mess: error.message });
+    }
     console.error("Error creating printer:", error);
     res.status(500).json({ mess: "internal server error" });
   }

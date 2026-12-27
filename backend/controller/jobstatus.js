@@ -24,7 +24,7 @@ const updateJobStatus = async (req, res) => {
     const job = await PrintJob.findByIdAndUpdate(
       jobId,
       { printstatus: dbStatus },
-      { new: true }
+      { new: true, runValidators: true }
     );
 
     if (!job) {
@@ -47,6 +47,9 @@ const updateJobStatus = async (req, res) => {
 
     res.json(job);
   } catch (error) {
+    if (error.name === "ValidationError" || error.name === "CastError") {
+      return res.status(400).json({ message: error.message });
+    }
     console.error("Error updating job status:", error);
     res.status(500).json({ message: "Internal server error" });
   }

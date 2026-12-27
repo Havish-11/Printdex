@@ -102,6 +102,9 @@ const createPaymentOrder = async (req, res) => {
       payment_id: payment._id
     });
   } catch (error) {
+    if (error.name === "ValidationError" || error.name === "CastError") {
+      return res.status(400).json({ message: error.message });
+    }
     console.error("Error creating Razorpay order:", error);
     res.status(500).json({ message: "Failed to initiate payment" });
   }

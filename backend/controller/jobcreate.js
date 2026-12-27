@@ -6,7 +6,7 @@ const createPrintJob = async (req, res) => {
   const userid = req.userId; 
 
   if (!printershopid || !urlofprinddocument || !printcopies || !printpagenos || !printpapersize || !printcolor) {
-    res.json({ mess: "please fill all print details" });
+    res.json({ mess: "please fill all the print details" });
     return;
   }
 
@@ -34,6 +34,9 @@ const createPrintJob = async (req, res) => {
 
     res.json(job);
   } catch (error) {
+    if (error.name === "ValidationError" || error.name === "CastError") {
+      return res.status(400).json({ mess: error.message });
+    }
     console.error("Error creating print job:", error);
     res.status(500).json({ mess: "internal server error" });
   }

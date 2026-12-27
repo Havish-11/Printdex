@@ -63,10 +63,12 @@ const paymentDetailsSchema = new mongoose.Schema(
             printpapersize: {
                 type: String,
                 required: true,
+                enum: ["A4", "A3", "A2", "A1", "A0"],
             },
             printcolor: {
                 type: String,
                 required: true,
+                enum: ["Black and White", "Colour"],
             },
             duplex: {
                 type: Boolean,

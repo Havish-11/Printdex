@@ -27,12 +27,12 @@ const printdetailsSchema = new mongoose.Schema(
     printpapersize: {
       type: String,
       required: true,
-      enums: ["A4", "A3", "A2", "A1", "A0"],
+      enum: ["A4", "A3", "A2", "A1", "A0"],
     },
     printcolor: {
       type: String,
       required: true,
-      enums: ["Black and White", "Colour"],
+      enum: ["Black and White", "Colour"],
     },
     duplex: {
       type: Boolean,
@@ -42,7 +42,7 @@ const printdetailsSchema = new mongoose.Schema(
     printstatus: {
       type: String,
       required: true,
-      enums: ["Pending", "In Progress", "Completed", "Collected", "Cancelled"],
+      enum: ["Pending", "In Progress", "Completed", "Collected", "Cancelled"],
     },
     amount: {
       type: Number,

@@ -10,7 +10,7 @@ const printershopstatusSchema = new mongoose.Schema(
     status: {
       type: String,
       required: true,
-      enums: ["Active", "Inactive"],
+      enum: ["Active", "Inactive"],
       default: "Inactive",
     },
     isavailableforbw: {
