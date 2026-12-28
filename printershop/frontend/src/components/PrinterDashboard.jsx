@@ -132,7 +132,7 @@ export default function PrinterDashboard() {
   useEffect(() => {
     if (!printer) return;
 
-    const socket = io("http://localhost:1500");
+    const socket = io("http://localhost:1500", { withCredentials: true });
 
     socket.on("connect", () => {
       console.log("Connected to socket server");

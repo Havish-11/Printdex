@@ -118,7 +118,7 @@ export default function UserDashboard() {
   useEffect(() => {
     if (!user) return;
 
-    const socket = io("http://localhost:1500");
+    const socket = io("http://localhost:1500", { withCredentials: true });
 
     socket.on("connect", () => {
       console.log("UserDashboard successfully connected to Socket.io server. Joining user room...");

@@ -1,4 +1,5 @@
 const { Server } = require("socket.io");
+const jwt = require("jsonwebtoken");
 
 const ShopStatus = require("../models/printershopstatus");
 
@@ -17,10 +18,28 @@ const initSocket = (server) => {
     },
   });
 
+  // Only logged-in accounts may connect. The identity comes from the
+  // login cookie, never from anything the client sends.
+  io.use((socket, next) => {
+    const cookie = socket.handshake.headers.cookie || "";
+    const token = cookie.match(/(?:^|;\s*)token=([^;]+)/)?.[1];
+    try {
+      const { id, role } = jwt.verify(token, process.env.SECRET_KEY);
+      if (!role) throw new Error("no role");
+      socket.userId = id;
+      socket.role = role;
+      next();
+    } catch {
+      next(new Error("not authenticated"));
+    }
+  });
+
   io.on("connection", (socket) => {
     console.log("Socket connected:", socket.id);
 
-    socket.on("join_printer_room", async (printershopid) => {
+    socket.on("join_printer_room", async () => {
+      if (socket.role !== "printer") return;
+      const printershopid = socket.userId;
       socket.printershopid = printershopid;
       socket.join(`printer_${printershopid}`);
       console.log(`Socket joined printer room: printer_${printershopid}`);
@@ -43,7 +62,9 @@ const initSocket = (server) => {
       }
     });
 
-    socket.on("join_user_room", (userid) => {
+    socket.on("join_user_room", () => {
+      if (socket.role !== "user") return;
+      const userid = socket.userId;
       socket.join(`user_${userid}`);
       console.log(`Socket ${socket.id} joined user room: user_${userid}`);
     });
