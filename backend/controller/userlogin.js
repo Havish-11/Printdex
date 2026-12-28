@@ -23,7 +23,7 @@ const loginUser = async (req, res) => {
       return;
     }
 
-    const token = await generateToken(user._id);
+    const token = await generateToken(user._id, "user");
 
     res.cookie("token", token, {
       httpOnly: true,

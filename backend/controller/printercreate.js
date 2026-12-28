@@ -38,7 +38,7 @@ const createPrintShop = async (req, res) => {
       password: hashpass,
     });
 
-    const token = await generateToken(newShop._id);
+    const token = await generateToken(newShop._id, "printer");
 
     res.cookie("token", token, {
       httpOnly: true,

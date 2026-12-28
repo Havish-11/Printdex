@@ -31,7 +31,7 @@ const createUser = async (req, res) => {
     password: hashpass,
   });
 
-  const token = await generateToken(userf._id);
+  const token = await generateToken(userf._id, "user");
 
   res.cookie("token", token, {
     httpOnly: true,

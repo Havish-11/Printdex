@@ -23,7 +23,7 @@ const loginPrintShop = async (req, res) => {
       return;
     }
 
-    const token = await generateToken(printer._id);
+    const token = await generateToken(printer._id, "printer");
 
     res.cookie("token", token, {
       httpOnly: true,

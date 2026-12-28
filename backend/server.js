@@ -23,7 +23,7 @@ app.use(
   }),
 );
 
-const { auth } = require("./config/auth");
+const { auth, requireRole } = require("./config/auth");
 const { createUser } = require("./controller/usercreate");
 const { loginUser } = require("./controller/userlogin");
 const { createPrintShop } = require("./controller/printercreate");
@@ -42,6 +42,9 @@ const { updateJobStatus } = require("./controller/jobstatus");
 
 const PORT = process.env.PORT || 1500;
 
+const userOnly = [auth, requireRole("user")];
+const printerOnly = [auth, requireRole("printer")];
+
 app.get("/", (req, res) => {
   res.send("Hello, World!");
 });
@@ -50,22 +53,22 @@ app.post("/api/user/create", createUser);
 app.post("/api/user/login", loginUser);
 app.post("/api/printer/create", createPrintShop);
 app.post("/api/printer/login", loginPrintShop);
-app.post("/api/job/create", auth, createPrintJob);
-app.post("/api/printer/status", auth, updateShopStatus);
+app.post("/api/job/create", userOnly, createPrintJob);
+app.post("/api/printer/status", printerOnly, updateShopStatus);
 app.get("/api/printer/list", listPrintShops);
-app.get("/api/user/verify", auth, verifyUser);
-app.get("/api/printer/verify", auth, verifyPrintShop);
-app.get("/api/job/user", auth, listUserJobs);
-app.get("/api/job/printer", auth, listShopJobs);
+app.get("/api/user/verify", userOnly, verifyUser);
+app.get("/api/printer/verify", printerOnly, verifyPrintShop);
+app.get("/api/job/user", userOnly, listUserJobs);
+app.get("/api/job/printer", printerOnly, listShopJobs);
 
 // Payment & Job Status persistence endpoints
-app.post("/api/payment/create-order", auth, createPaymentOrder);
-app.post("/api/payment/verify", auth, verifyPayment);
-app.post("/api/job/status", auth, updateJobStatus);
+app.post("/api/payment/create-order", userOnly, createPaymentOrder);
+app.post("/api/payment/verify", userOnly, verifyPayment);
+app.post("/api/job/status", auth, requireRole("user", "printer"), updateJobStatus);
 
 app.post(
   "/api/upload",
-  auth,
+  userOnly,
   require("./middleware/upload").single("file"),
   uploadMedia,
 );
@@ -83,4 +86,3 @@ const server = app.listen(PORT, async () => {
 });
 
 initSocket(server);
-

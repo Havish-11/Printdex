@@ -20,9 +20,22 @@ const updateJobStatus = async (req, res) => {
     dbStatus = "Cancelled";
   }
 
+  // A shop can update only its own jobs. A student can only mark
+  // their own finished job as collected.
+  const filter = { _id: jobId };
+  if (req.role === "printer") {
+    filter.printershopid = req.userId;
+  } else {
+    if (dbStatus !== "Collected") {
+      return res.status(403).json({ message: "You can only mark a job as collected" });
+    }
+    filter.userid = req.userId;
+    filter.printstatus = "Completed";
+  }
+
   try {
-    const job = await PrintJob.findByIdAndUpdate(
-      jobId,
+    const job = await PrintJob.findOneAndUpdate(
+      filter,
       { printstatus: dbStatus },
       { new: true, runValidators: true }
     );
