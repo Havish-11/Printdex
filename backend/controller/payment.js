@@ -3,29 +3,12 @@ const crypto = require("crypto");
 const Payment = require("../models/paymentdetails");
 const PrintJob = require("../models/printdetails");
 const { getIO } = require("../config/socket");
+const { parsePageRange, countPdfPages } = require("../utils/pages");
 
 const razorpay = new Razorpay({
   key_id: process.env.RAZORPAY_KEY_ID || 'dummy_id',
   key_secret: process.env.RAZORPAY_KEY_SECRET || 'dummy_secret',
 });
-
-const getPagesToPrintCount = (rangeStr) => {
-  if (!rangeStr) return 1;
-  if (rangeStr.toLowerCase() === "all") return 1;
-
-  const rangeRegex = /^(\d+)-(\d+)$/;
-  const match = rangeStr.match(rangeRegex);
-  if (match) {
-    return parseInt(match[2]) - parseInt(match[1]) + 1;
-  }
-
-  const listRegex = /^(\d+)(,\d+)*$/;
-  if (rangeStr.match(listRegex)) {
-    return rangeStr.split(",").length;
-  }
-
-  return 1;
-};
 
 const createPaymentOrder = async (req, res) => {
   const { printSpecs } = req.body;
@@ -51,10 +34,26 @@ const createPaymentOrder = async (req, res) => {
       });
     }
 
-    const copies = Number(printSpecs.printcopies) || 1;
-    const pages = getPagesToPrintCount(printSpecs.printpagenos);
+    const copies = Number(printSpecs.printcopies);
+    if (!Number.isInteger(copies) || copies < 1) {
+      return res.status(400).json({ message: "Copies must be a whole number of at least 1" });
+    }
+
+    let totalPages;
+    try {
+      totalPages = await countPdfPages(printSpecs.urlofprinddocument);
+    } catch (pdfError) {
+      console.warn("Could not read PDF:", pdfError.message);
+      return res.status(400).json({ message: "Could not read the uploaded PDF" });
+    }
+
+    const selection = parsePageRange(printSpecs.printpagenos, totalPages);
+    if (!selection) {
+      return res.status(400).json({ message: `Invalid page range. The PDF has ${totalPages} pages.` });
+    }
+
     const rate = printSpecs.printcolor === "Colour" ? 5 : 2;
-    const amountInRupees = copies * pages * rate;
+    const amountInRupees = copies * selection.count * rate;
     const amountInPaise = Math.round(amountInRupees * 100);
 
     const options = {
@@ -87,7 +86,8 @@ const createPaymentOrder = async (req, res) => {
         printershopid: printSpecs.printershopid,
         urlofprinddocument: printSpecs.urlofprinddocument,
         printcopies: copies,
-        printpagenos: printSpecs.printpagenos,
+        printpagenos: selection.range,
+        pagecount: selection.count,
         printpapersize: printSpecs.printpapersize,
         printcolor: printSpecs.printcolor,
         duplex: printSpecs.duplex
@@ -151,6 +151,7 @@ const verifyPayment = async (req, res) => {
         urlofprinddocument: payment.printSpecs.urlofprinddocument,
         printcopies: payment.printSpecs.printcopies,
         printpagenos: payment.printSpecs.printpagenos,
+        pagecount: payment.printSpecs.pagecount,
         printpapersize: payment.printSpecs.printpapersize,
         printcolor: payment.printSpecs.printcolor,
         duplex: payment.printSpecs.duplex || false,

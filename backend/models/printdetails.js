@@ -20,6 +20,9 @@ const printdetailsSchema = new mongoose.Schema(
       type: Number,
       required: true,
     },
+    pagecount: {
+      type: Number,
+    },
     printpagenos: {
       type: String,
       required: true,
