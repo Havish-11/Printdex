@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { io } from "socket.io-client";
+import { PDFDocument } from "pdf-lib";
+import { parsePageRange } from "../pageRange";
 import "./UserDashboard.css";
 
 
@@ -211,14 +213,7 @@ export default function UserDashboard() {
         });
         
         const mapped = response.data.map(job => {
-          const pagesCount = (() => {
-            const rangeStr = job.printpagenos || "";
-            if (rangeStr.toLowerCase() === "all") return 1;
-            const match = rangeStr.match(/^(\d+)-(\d+)$/);
-            if (match) return parseInt(match[2]) - parseInt(match[1]) + 1;
-            if (rangeStr.match(/^(\d+)(,\d+)*$/)) return rangeStr.split(",").length;
-            return 1;
-          })();
+          const pagesCount = job.pagecount || job.printpagenos;
 
           return {
             id: job._id,
@@ -228,7 +223,7 @@ export default function UserDashboard() {
             color: job.printcolor === "Colour" ? "Color" : "B/W",
             copies: job.printcopies,
             duplex: job.duplex ? "Double-sided" : "Single-sided",
-            amount: job.printcopies * pagesCount * (job.printcolor === "Colour" ? 5 : 2),
+            amount: job.amount,
             status: job.printstatus === "Pending" 
               ? "payment_pending" 
               : job.printstatus === "In Progress" 
@@ -294,76 +289,19 @@ export default function UserDashboard() {
 
     setNewJob((prev) => ({ ...prev, file }));
 
-    const reader = new FileReader();
-    reader.onload = function(evt) {
-      const arr = new Uint8Array(evt.target.result);
-      const len = arr.length;
-      let text = "";
-      
-      // Read the beginning and end of the PDF where metadata is typically stored
-      if (len <= 200000) {
-        text = new TextDecoder("utf-8").decode(arr);
-      } else {
-        const firstPart = new TextDecoder("utf-8").decode(arr.slice(0, 100000));
-        const lastPart = new TextDecoder("utf-8").decode(arr.slice(len - 100000));
-        text = firstPart + "\n" + lastPart;
-      }
-
-      const matches = text.match(/\/Count\s*(\d+)/g);
-      let pagesCount = 1;
-      if (matches) {
-        const counts = matches.map(m => parseInt(m.match(/\d+/)[0]));
-        pagesCount = Math.max(...counts);
-      }
-      console.log("Parsed PDF Total Pages:", pagesCount);
-      setTotalPages(pagesCount);
-    };
-    reader.readAsArrayBuffer(file);
+    setTotalPages(0); // unknown until the PDF has been read
+    file
+      .arrayBuffer()
+      .then((bytes) => PDFDocument.load(bytes, { ignoreEncryption: true }))
+      .then((pdf) => setTotalPages(pdf.getPageCount()))
+      .catch(() => alert("Could not read this PDF. Please choose another file."));
   };
 
   const validatePageRange = (rangeStr, maxPages) => {
     if (!rangeStr.trim()) return "Page range is required";
-    if (rangeStr.toLowerCase() === "all") return "";
-
-    const rangeRegex = /^(\d+)-(\d+)$/;
-    const match = rangeStr.match(rangeRegex);
-    if (match) {
-      const start = parseInt(match[1]);
-      const end = parseInt(match[2]);
-      if (start < 1 || end > maxPages || start > end) {
-        return `Invalid range. Must be between 1 and ${maxPages}.`;
-      }
-      return "";
-    }
-
-    const listRegex = /^(\d+)(,\d+)*$/;
-    if (rangeStr.match(listRegex)) {
-      const pages = rangeStr.split(",").map(Number);
-      const invalid = pages.some(p => p < 1 || p > maxPages);
-      if (invalid) {
-        return `Invalid pages. Must be between 1 and ${maxPages}.`;
-      }
-      return "";
-    }
-
-    return "Invalid format. Use e.g. 1-6, 1,3,5 or all.";
-  };
-
-  const getPagesToPrintCount = (rangeStr, maxPages) => {
-    if (rangeStr.toLowerCase() === "all") return maxPages;
-
-    const rangeRegex = /^(\d+)-(\d+)$/;
-    const match = rangeStr.match(rangeRegex);
-    if (match) {
-      return parseInt(match[2]) - parseInt(match[1]) + 1;
-    }
-
-    const listRegex = /^(\d+)(,\d+)*$/;
-    if (rangeStr.match(listRegex)) {
-      return rangeStr.split(",").length;
-    }
-
-    return 1;
+    if (!maxPages) return "Waiting for a readable PDF";
+    if (parsePageRange(rangeStr, maxPages)) return "";
+    return `Invalid pages. Use e.g. all, 1-6 or 1-3,5 (the PDF has ${maxPages}).`;
   };
 
   const handleNewJobChange = (field) => (e) => {
@@ -405,7 +343,7 @@ export default function UserDashboard() {
       return;
     }
 
-    const pagesToPrint = getPagesToPrintCount(newJob.pages, totalPages);
+    const pagesToPrint = parsePageRange(newJob.pages, totalPages).count;
     const copies = Number(newJob.copies) || 1;
     const amount = pagesToPrint * copies * ratePerPage(newJob.color);
 
@@ -470,14 +408,7 @@ export default function UserDashboard() {
           if (verifyRes.data.status === "ok") {
             alert("Payment Verified (Offline Test Mode) & Print Job Placed Successfully!");
             const job = verifyRes.data.job;
-            const pagesCount = (() => {
-              const rangeStr = job.printpagenos || "";
-              if (rangeStr.toLowerCase() === "all") return 1;
-              const match = rangeStr.match(/^(\d+)-(\d+)$/);
-              if (match) return parseInt(match[2]) - parseInt(match[1]) + 1;
-              if (rangeStr.match(/^(\d+)(,\d+)*$/)) return rangeStr.split(",").length;
-              return 1;
-            })();
+            const pagesCount = job.pagecount || job.printpagenos;
 
             const addedJob = {
               id: job._id,
@@ -487,7 +418,7 @@ export default function UserDashboard() {
               color: job.printcolor === "Colour" ? "Color" : "B/W",
               copies: job.printcopies,
               duplex: job.duplex ? "Double-sided" : "Single-sided",
-              amount: job.printcopies * pagesCount * (job.printcolor === "Colour" ? 5 : 2),
+              amount: job.amount,
               status: "printing",
             };
             setJobs((prev) => [addedJob, ...prev]);
@@ -536,14 +467,7 @@ export default function UserDashboard() {
             if (verifyRes.data.status === "ok") {
               alert("Payment Verified & Print Job Placed Successfully!");
               const job = verifyRes.data.job;
-              const pagesCount = (() => {
-                const rangeStr = job.printpagenos || "";
-                if (rangeStr.toLowerCase() === "all") return 1;
-                const match = rangeStr.match(/^(\d+)-(\d+)$/);
-                if (match) return parseInt(match[2]) - parseInt(match[1]) + 1;
-                if (rangeStr.match(/^(\d+)(,\d+)*$/)) return rangeStr.split(",").length;
-                return 1;
-              })();
+              const pagesCount = job.pagecount || job.printpagenos;
 
               const addedJob = {
                 id: job._id,
@@ -553,7 +477,7 @@ export default function UserDashboard() {
                 color: job.printcolor === "Colour" ? "Color" : "B/W",
                 copies: job.printcopies,
                 duplex: job.duplex ? "Double-sided" : "Single-sided",
-                amount: job.printcopies * pagesCount * (job.printcolor === "Colour" ? 5 : 2),
+                amount: job.amount,
                 status: "printing",
               };
               setJobs((prev) => [addedJob, ...prev]);

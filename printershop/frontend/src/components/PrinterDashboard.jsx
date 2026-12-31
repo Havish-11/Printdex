@@ -163,7 +163,7 @@ export default function PrinterDashboard() {
               duplex: job.duplex,
               color: job.printcolor === "Colour",
               copies: job.printcopies,
-              pages: job.printpagenos,
+              pages: job.pagecount || job.printpagenos,
             }
           });
         } catch (ipcErr) {
@@ -178,14 +178,7 @@ export default function PrinterDashboard() {
         documentUrl: job.urlofprinddocument,
         specs: {
           color: job.printcolor,
-          pages: (() => {
-            const rangeStr = job.printpagenos || "";
-            if (rangeStr.toLowerCase() === "all") return 1;
-            const match = rangeStr.match(/^(\d+)-(\d+)$/);
-            if (match) return parseInt(match[2]) - parseInt(match[1]) + 1;
-            if (rangeStr.match(/^(\d+)(,\d+)*$/)) return rangeStr.split(",").length;
-            return 1;
-          })(),
+          pages: job.pagecount || job.printpagenos,
           copies: job.printcopies,
           paperSize: job.printpapersize,
           paperType: "75 GSM Standard",
@@ -224,14 +217,7 @@ export default function PrinterDashboard() {
           documentUrl: job.urlofprinddocument,
           specs: {
             color: job.printcolor,
-            pages: (() => {
-              const rangeStr = job.printpagenos || "";
-              if (rangeStr.toLowerCase() === "all") return 1;
-              const match = rangeStr.match(/^(\d+)-(\d+)$/);
-              if (match) return parseInt(match[2]) - parseInt(match[1]) + 1;
-              if (rangeStr.match(/^(\d+)(,\d+)*$/)) return rangeStr.split(",").length;
-              return 1;
-            })(),
+            pages: job.pagecount || job.printpagenos,
             copies: job.printcopies,
             paperSize: job.printpapersize,
             paperType: "75 GSM Standard",
